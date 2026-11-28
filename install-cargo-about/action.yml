@@ -25,4 +25,4 @@ runs:
       shell: bash
       env:
         DEST: ${{ inputs.dest }}
-      run: '"${{ github.action_path }}/../scripts/install-cargo-about.sh" "${DEST}"'
+      run: '"${GITHUB_ACTION_PATH}/../scripts/install-cargo-about.sh" "${DEST}"'

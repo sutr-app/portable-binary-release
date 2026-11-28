@@ -76,4 +76,4 @@ runs:
         VERIFY_REQUIRED_DEPS: ${{ inputs.required-deps }}
         VERIFY_EXPECTED_VERSION: ${{ inputs.expected-version }}
         VERIFY_CODESIGN: ${{ inputs.verify-codesign }}
-      run: '"${{ github.action_path }}/../scripts/verify-binary.sh"'
+      run: '"${GITHUB_ACTION_PATH}/../scripts/verify-binary.sh"'

@@ -23,4 +23,4 @@ runs:
       shell: bash
       env:
         DEST: ${{ inputs.dest }}
-      run: '"${{ github.action_path }}/../scripts/install-protoc.sh" "${DEST}"'
+      run: '"${GITHUB_ACTION_PATH}/../scripts/install-protoc.sh" "${DEST}"'

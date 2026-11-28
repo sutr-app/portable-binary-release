@@ -66,3 +66,55 @@ jobs:
           macos-deployment-target: '99'
           allowed-deps: 'libc.so.6 ld-linux-* /usr/lib/*'
           expected-version: 1.2.3
+
+  # A job with a `container:` sees the actions under a different path than
+  # the runner host, which the job above cannot catch.
+  test-in-container:
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:24.04
+    steps:
+      # The image is minimal: these are what the scripts and the fixture
+      # build need.
+      - name: Install tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl unzip file binutils gcc libc6-dev
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install protoc through the action
+        id: protoc
+        uses: ./install-protoc
+
+      - name: Check install-protoc's outputs
+        env:
+          OUTPUT_PATH: ${{ steps.protoc.outputs.path }}
+          OUTPUT_VERSION: ${{ steps.protoc.outputs.version }}
+        run: bash tests/check-install-outputs.sh PROTOC "${OUTPUT_PATH}" "libprotoc ${OUTPUT_VERSION}"
+
+      - name: Install cargo-about through the action
+        id: cargo-about
+        uses: ./install-cargo-about
+
+      - name: Check install-cargo-about's outputs
+        env:
+          OUTPUT_PATH: ${{ steps.cargo-about.outputs.path }}
+          OUTPUT_VERSION: ${{ steps.cargo-about.outputs.version }}
+        run: bash tests/check-install-outputs.sh CARGO_ABOUT "${OUTPUT_PATH}" "cargo-about ${OUTPUT_VERSION}"
+
+      - name: Build a binary to verify
+        run: |
+          mkdir -p "${RUNNER_TEMP}/fixture"
+          cc -DVERSION='"1.2.3"' -o "${RUNNER_TEMP}/fixture/server" tests/fixtures/server.c
+
+      - name: Verify the binary through the action
+        uses: ./verify-binary
+        with:
+          files: ${{ runner.temp }}/fixture/server
+          kind: executable
+          max-glibc: '99'
+          allowed-deps: 'libc.so.6 ld-linux-*'
+          expected-version: 1.2.3
